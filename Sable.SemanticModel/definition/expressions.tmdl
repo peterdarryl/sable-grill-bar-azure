@@ -1,0 +1,21 @@
+/// "CSV" to work offline, "SQL" once the pipeline is deployed.
+expression DataSource = "CSV" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: eb43dc76-1ddc-5606-92e7-2685d54fea19
+
+	annotation PBI_ResultType = Text
+
+expression CsvFolder = "C:\sable-grill-bar-azure\build\csv" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 46883614-d558-5770-ae4a-c553923ac34f
+
+	annotation PBI_ResultType = Text
+
+expression Server = "your-server.database.windows.net" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1290771c-d2e0-5147-820a-a35bb4a7f5d2
+
+	annotation PBI_ResultType = Text
+
+expression Database = "sable" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: b70b0f9d-50de-5621-af39-9e26f0baee77
+
+	annotation PBI_ResultType = Text
+

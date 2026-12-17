@@ -1,0 +1,42 @@
+table dim_supplier
+	lineageTag: f1dfd362-ae5e-510a-b2c0-bd595f288ae1
+
+	column supplier_key
+		dataType: int64
+		isHidden
+		lineageTag: 3c84869b-a674-5e95-8f94-b6003f224466
+		summarizeBy: none
+		sourceColumn: supplier_key
+
+	column supplier
+		dataType: string
+		lineageTag: 26e519de-50a7-544b-b1fa-68fa17ea582d
+		summarizeBy: none
+		sourceColumn: supplier
+
+	partition dim_supplier = m
+		mode: import
+		source =
+				let
+				    Source =
+				        if DataSource = "SQL" then
+				            Sql.Database(Server, Database){[Schema = "gold", Item = "dim_supplier"]}[Data]
+				        else
+				            Table.PromoteHeaders(
+				                Csv.Document(
+				                    File.Contents(CsvFolder & "\dim_supplier.csv"),
+				                    [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				                ),
+				                [PromoteAllScalars = true]
+				            ),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"supplier_key", Int64.Type},
+				            {"supplier", type text}
+				        },
+				        "en-US"
+				    )
+				in
+				    Typed
+

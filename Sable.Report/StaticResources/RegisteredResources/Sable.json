@@ -1,0 +1,33 @@
+{
+  "name": "Sable",
+  "dataColors": [
+    "#257DE0",
+    "#F47230",
+    "#00B894",
+    "#F2A600",
+    "#EE7FAC",
+    "#008A17",
+    "#6A4CE2",
+    "#EC4647"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#191919",
+  "tableAccent": "#257DE0",
+  "good": "#0AAC23",
+  "neutral": "#FBB315",
+  "bad": "#DC3C3D",
+  "textClasses": {
+    "title": {
+      "fontSize": 12,
+      "color": "#191919"
+    },
+    "label": {
+      "fontSize": 10,
+      "color": "#666666"
+    },
+    "callout": {
+      "fontSize": 24,
+      "color": "#191919"
+    }
+  }
+}

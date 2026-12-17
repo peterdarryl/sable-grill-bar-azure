@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "935fb0b13e9b5a198e1a",
+  "position": {
+    "x": 270,
+    "y": 76,
+    "z": 11000,
+    "height": 88,
+    "width": 234,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "card",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Bottles sold"
+                }
+              },
+              "queryRef": "Key measures.Bottles sold",
+              "nativeQueryRef": "Bottles sold"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bottles sold'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

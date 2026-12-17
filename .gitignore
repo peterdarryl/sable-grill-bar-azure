@@ -1,9 +1,2 @@
-build/
-__pycache__/
-*.egg-info/
-.venv/
-.pytest_cache/
-.ruff_cache/
-function_app/sable/
-function_app/local.settings.json
-.DS_Store
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

@@ -1,0 +1,121 @@
+table fact_bar_stock_week
+	lineageTag: 42631294-7694-5e95-9ff4-ef1f437c422f
+
+	column week_key
+		dataType: int64
+		isHidden
+		lineageTag: b02e0ec1-68c4-58f9-9818-4c5872994653
+		summarizeBy: none
+		sourceColumn: week_key
+
+	column product_key
+		dataType: int64
+		isHidden
+		lineageTag: 794acaab-14e7-512f-be04-c6fe2f4817b5
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column unit_price
+		dataType: decimal
+		formatString: #,0
+		lineageTag: b82d11ba-ad00-5487-897c-ce55161d8c75
+		summarizeBy: none
+		sourceColumn: unit_price
+
+	column opening_qty
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 598d73ec-71ff-530a-9daf-cdcf0e89f398
+		summarizeBy: none
+		sourceColumn: opening_qty
+
+	column purchased_qty
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 7c4120e9-9b1e-5a93-bd15-a2441888c2ae
+		summarizeBy: none
+		sourceColumn: purchased_qty
+
+	column closing_qty
+		dataType: decimal
+		formatString: #,0
+		lineageTag: df86a654-e81f-5e73-b9b2-475935717b29
+		summarizeBy: none
+		sourceColumn: closing_qty
+
+	column sold_qty
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 734cb72b-8ba4-5154-a243-b030a2294bcf
+		summarizeBy: none
+		sourceColumn: sold_qty
+
+	column sold_amount
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 20e62330-107d-573b-851b-024fec251d8c
+		summarizeBy: none
+		sourceColumn: sold_amount
+
+	column sold_amount_typed
+		dataType: decimal
+		formatString: #,0
+		lineageTag: f3759364-9f52-50ff-ba8b-d42b7a784b56
+		summarizeBy: none
+		sourceColumn: sold_amount_typed
+
+	column closing_value
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 8a07e9e5-9cad-53d6-920c-16db2bd1c706
+		summarizeBy: none
+		sourceColumn: closing_value
+
+	column source_sheet
+		dataType: string
+		lineageTag: fd716f2c-8c16-5203-a8f7-d332a8d47209
+		summarizeBy: none
+		sourceColumn: source_sheet
+
+	column source_cell
+		dataType: string
+		lineageTag: 0ef65672-4a93-540e-bdf4-d0bb92e543e9
+		summarizeBy: none
+		sourceColumn: source_cell
+
+	partition fact_bar_stock_week = m
+		mode: import
+		source =
+				let
+				    Source =
+				        if DataSource = "SQL" then
+				            Sql.Database(Server, Database){[Schema = "gold", Item = "fact_bar_stock_week"]}[Data]
+				        else
+				            Table.PromoteHeaders(
+				                Csv.Document(
+				                    File.Contents(CsvFolder & "\fact_bar_stock_week.csv"),
+				                    [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				                ),
+				                [PromoteAllScalars = true]
+				            ),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"week_key", Int64.Type},
+				            {"product_key", Int64.Type},
+				            {"unit_price", Currency.Type},
+				            {"opening_qty", Currency.Type},
+				            {"purchased_qty", Currency.Type},
+				            {"closing_qty", Currency.Type},
+				            {"sold_qty", Currency.Type},
+				            {"sold_amount", Currency.Type},
+				            {"sold_amount_typed", Currency.Type},
+				            {"closing_value", Currency.Type},
+				            {"source_sheet", type text},
+				            {"source_cell", type text}
+				        },
+				        "en-US"
+				    )
+				in
+				    Typed
+

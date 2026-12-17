@@ -1,0 +1,87 @@
+table fact_expense
+	lineageTag: 9aa7d2f1-a0af-55b1-bd52-0008234a3c63
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 39cc8523-4bd1-5043-b8ee-21cff2c0b583
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column section
+		dataType: string
+		lineageTag: 7c106309-6fbf-570f-b48f-6bde7764c09c
+		summarizeBy: none
+		sourceColumn: section
+
+	column expense_item_key
+		dataType: int64
+		isHidden
+		lineageTag: e484aca8-f84a-588d-b4d7-b6e0548b9876
+		summarizeBy: none
+		sourceColumn: expense_item_key
+
+	column quantity
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 15fc572a-33f0-5844-abb0-79353d3adf24
+		summarizeBy: none
+		sourceColumn: quantity
+
+	column quantity_unit
+		dataType: string
+		lineageTag: 1dec80e3-7b82-56d2-8a41-323b17d24380
+		summarizeBy: none
+		sourceColumn: quantity_unit
+
+	column amount
+		dataType: decimal
+		formatString: #,0
+		lineageTag: a8589339-0d97-5cde-9e6d-0e263419ad38
+		summarizeBy: none
+		sourceColumn: amount
+
+	column source_sheet
+		dataType: string
+		lineageTag: 9d4cdf30-f415-5d53-8d03-c114babd0659
+		summarizeBy: none
+		sourceColumn: source_sheet
+
+	column source_cell
+		dataType: string
+		lineageTag: 073c6e99-f51b-5943-a18e-773e005a3941
+		summarizeBy: none
+		sourceColumn: source_cell
+
+	partition fact_expense = m
+		mode: import
+		source =
+				let
+				    Source =
+				        if DataSource = "SQL" then
+				            Sql.Database(Server, Database){[Schema = "gold", Item = "fact_expense"]}[Data]
+				        else
+				            Table.PromoteHeaders(
+				                Csv.Document(
+				                    File.Contents(CsvFolder & "\fact_expense.csv"),
+				                    [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				                ),
+				                [PromoteAllScalars = true]
+				            ),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"date_key", Int64.Type},
+				            {"section", type text},
+				            {"expense_item_key", Int64.Type},
+				            {"quantity", Currency.Type},
+				            {"quantity_unit", type text},
+				            {"amount", Currency.Type},
+				            {"source_sheet", type text},
+				            {"source_cell", type text}
+				        },
+				        "en-US"
+				    )
+				in
+				    Typed
+

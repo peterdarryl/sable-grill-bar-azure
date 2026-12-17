@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Sable"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "413cf1ea-b214-5492-b87a-373426d8028a"
+  }
+}

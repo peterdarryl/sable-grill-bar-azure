@@ -1,0 +1,55 @@
+relationship 68e01a57-3b9c-5399-b03f-10c14ba6cc36
+	fromColumn: fact_bar_purchase.supplier_key
+	toColumn: dim_supplier.supplier_key
+
+relationship 8bad52b6-c6b8-521a-82b8-58de118b5f92
+	fromColumn: fact_bar_purchase.date_key
+	toColumn: dim_date.date_key
+
+relationship 794acaab-14e7-512f-be04-c6fe2f4817b5
+	fromColumn: fact_bar_stock_week.product_key
+	toColumn: dim_product.product_key
+
+relationship b02e0ec1-68c4-58f9-9818-4c5872994653
+	fromColumn: fact_bar_stock_week.week_key
+	toColumn: dim_date.date_key
+
+relationship 678888cf-cbf5-550d-8570-8206d0f39581
+	fromColumn: fact_bar_week.week_key
+	toColumn: dim_date.date_key
+
+relationship 6d4a4e17-7eea-5599-b91c-9ab62c7bb656
+	fromColumn: fact_dq_issue.rule_id
+	toColumn: dim_dq_rule.rule_id
+
+relationship 909b60dc-d423-51d9-8729-bf2a2776cbfd
+	fromColumn: fact_dq_issue.date_key
+	toColumn: dim_date.date_key
+
+relationship e484aca8-f84a-588d-b4d7-b6e0548b9876
+	fromColumn: fact_expense.expense_item_key
+	toColumn: dim_expense_item.expense_item_key
+
+relationship 39cc8523-4bd1-5043-b8ee-21cff2c0b583
+	fromColumn: fact_expense.date_key
+	toColumn: dim_date.date_key
+
+relationship 2270a210-ed70-525f-a5e6-0965efe036f0
+	fromColumn: fact_grill_cash_day.date_key
+	toColumn: dim_date.date_key
+
+relationship 6cb82f0f-7d4e-5770-9c8c-4407eb83ef03
+	fromColumn: fact_grill_sales.product_key
+	toColumn: dim_product.product_key
+
+relationship e237d019-2668-58af-8273-1ac5f740bfe1
+	fromColumn: fact_grill_sales.date_key
+	toColumn: dim_date.date_key
+
+relationship c6f9f4ef-852d-59b3-8303-85ab2031ce44
+	fromColumn: kpi_month.month_key
+	toColumn: dim_date.date_key
+
+relationship f39c94fd-1d74-5dd4-9163-5a28c2dc1864
+	fromColumn: kpi_week.week_key
+	toColumn: dim_date.date_key

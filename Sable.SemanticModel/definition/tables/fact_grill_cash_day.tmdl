@@ -1,0 +1,115 @@
+table fact_grill_cash_day
+	lineageTag: 9c3ce0a0-a655-5a8d-b102-fd6603dd70b1
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 2270a210-ed70-525f-a5e6-0965efe036f0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column opening_cash
+		dataType: decimal
+		formatString: #,0
+		lineageTag: ceda674c-3d0c-563c-8ece-337380e09f89
+		summarizeBy: none
+		sourceColumn: opening_cash
+
+	column sales
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 24d3c6aa-6592-52bd-90e6-00a80c91fe1b
+		summarizeBy: none
+		sourceColumn: sales
+
+	column cash_in
+		dataType: decimal
+		formatString: #,0
+		lineageTag: df15e0e3-2fb5-5de5-aab2-d9147f04c610
+		summarizeBy: none
+		sourceColumn: cash_in
+
+	column expenses_paid
+		dataType: decimal
+		formatString: #,0
+		lineageTag: f8eebd1f-1e55-5357-bd4a-87ffb2068721
+		summarizeBy: none
+		sourceColumn: expenses_paid
+
+	column cash_out
+		dataType: decimal
+		formatString: #,0
+		lineageTag: bc293213-fc5b-562e-99e9-230d11ff5330
+		summarizeBy: none
+		sourceColumn: cash_out
+
+	column savings
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 00bc177a-3b4b-588e-b4ea-e817d78852c7
+		summarizeBy: none
+		sourceColumn: savings
+
+	column closing_cash_typed
+		dataType: decimal
+		formatString: #,0
+		lineageTag: b2e188a2-c361-5ae3-b4b6-f2e744ee62f9
+		summarizeBy: none
+		sourceColumn: closing_cash_typed
+
+	column closing_cash_calc
+		dataType: decimal
+		formatString: #,0
+		lineageTag: c92d76c7-9007-5132-9b4a-5b51ab8b6f8d
+		summarizeBy: none
+		sourceColumn: closing_cash_calc
+
+	column previous_closing
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 8357064b-103e-589c-ade3-d7138380cb5d
+		summarizeBy: none
+		sourceColumn: previous_closing
+
+	column cash_gap
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 2030ad0f-0f8a-5197-8925-9dc3356f999f
+		summarizeBy: none
+		sourceColumn: cash_gap
+
+	partition fact_grill_cash_day = m
+		mode: import
+		source =
+				let
+				    Source =
+				        if DataSource = "SQL" then
+				            Sql.Database(Server, Database){[Schema = "gold", Item = "fact_grill_cash_day"]}[Data]
+				        else
+				            Table.PromoteHeaders(
+				                Csv.Document(
+				                    File.Contents(CsvFolder & "\fact_grill_cash_day.csv"),
+				                    [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				                ),
+				                [PromoteAllScalars = true]
+				            ),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"date_key", Int64.Type},
+				            {"opening_cash", Currency.Type},
+				            {"sales", Currency.Type},
+				            {"cash_in", Currency.Type},
+				            {"expenses_paid", Currency.Type},
+				            {"cash_out", Currency.Type},
+				            {"savings", Currency.Type},
+				            {"closing_cash_typed", Currency.Type},
+				            {"closing_cash_calc", Currency.Type},
+				            {"previous_closing", Currency.Type},
+				            {"cash_gap", Currency.Type}
+				        },
+				        "en-US"
+				    )
+				in
+				    Typed
+
