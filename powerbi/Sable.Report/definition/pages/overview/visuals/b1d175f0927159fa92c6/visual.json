@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "b1d175f0927159fa92c6",
+  "position": {
+    "x": 1008,
+    "y": 76,
+    "z": 14000,
+    "height": 88,
+    "width": 234,
+    "tabOrder": 14000
+  },
+  "visual": {
+    "visualType": "card",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Operating margin"
+                }
+              },
+              "queryRef": "Key measures.Operating margin",
+              "nativeQueryRef": "Operating margin"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Operating margin'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

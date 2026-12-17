@@ -1,0 +1,108 @@
+table dim_date
+	lineageTag: 739cc670-534d-5b97-a679-9210a04fde4f
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 358b8d88-b79f-5804-954a-c696c0ec630f
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: f61f6870-a734-5f1a-9552-29665ee6c3f7
+		summarizeBy: none
+		sourceColumn: date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c62ffbd-bae7-5fa6-aedf-5085da0d7972
+		summarizeBy: none
+		sourceColumn: year
+
+	column month
+		dataType: int64
+		formatString: #,0
+		lineageTag: 1f7ecc43-8d53-5bc2-b53a-0e5457df72f3
+		summarizeBy: none
+		sourceColumn: month
+
+	column month_start
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 97027939-c041-5874-9994-c8d793776f46
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column month_name
+		dataType: string
+		lineageTag: 77238ce0-c4f6-5300-83e1-b93ad116adc2
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month
+
+	column day_name
+		dataType: string
+		lineageTag: 262d6ff3-7328-5143-acd2-cb6e1fafbee6
+		summarizeBy: none
+		sourceColumn: day_name
+		sortByColumn: day_of_week
+
+	column day_of_week
+		dataType: int64
+		formatString: #,0
+		lineageTag: f413e057-2abc-5eff-b026-4dd2ca3ff51e
+		summarizeBy: none
+		sourceColumn: day_of_week
+
+	column week_start
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 1af8fe33-d9ae-58f1-81d0-6ac0a3d7741f
+		summarizeBy: none
+		sourceColumn: week_start
+
+	column is_open
+		dataType: boolean
+		lineageTag: 68051509-70fd-5020-86ba-0934a61bb5a8
+		summarizeBy: none
+		sourceColumn: is_open
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source =
+				        if DataSource = "SQL" then
+				            Sql.Database(Server, Database){[Schema = "gold", Item = "dim_date"]}[Data]
+				        else
+				            Table.PromoteHeaders(
+				                Csv.Document(
+				                    File.Contents(CsvFolder & "\dim_date.csv"),
+				                    [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				                ),
+				                [PromoteAllScalars = true]
+				            ),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"date_key", Int64.Type},
+				            {"date", type date},
+				            {"year", Int64.Type},
+				            {"month", Int64.Type},
+				            {"month_start", type date},
+				            {"month_name", type text},
+				            {"day_name", type text},
+				            {"day_of_week", Int64.Type},
+				            {"week_start", type date},
+				            {"is_open", type logical}
+				        },
+				        "en-US"
+				    )
+				in
+				    Typed
+

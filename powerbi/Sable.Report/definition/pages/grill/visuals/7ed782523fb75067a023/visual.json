@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "7ed782523fb75067a023",
+  "position": {
+    "x": 640,
+    "y": 76,
+    "z": 12000,
+    "height": 88,
+    "width": 296,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "card",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Grill sales per day"
+                }
+              },
+              "queryRef": "Key measures.Grill sales per day",
+              "nativeQueryRef": "Grill sales per day"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Grill sales per day'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

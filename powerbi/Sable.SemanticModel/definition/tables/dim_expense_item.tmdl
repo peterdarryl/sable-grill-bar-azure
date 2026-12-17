@@ -1,0 +1,56 @@
+table dim_expense_item
+	lineageTag: 75cfe7cc-0c00-59de-ae7d-d75aeb1ca08e
+
+	column expense_item_key
+		dataType: int64
+		isHidden
+		lineageTag: fdd8a113-8794-5d04-ab17-35c6f77ddcc3
+		summarizeBy: none
+		sourceColumn: expense_item_key
+
+	column item
+		dataType: string
+		lineageTag: 6ae161c1-5e3d-557f-b448-a01ca2edda9d
+		summarizeBy: none
+		sourceColumn: item
+
+	column category
+		dataType: string
+		lineageTag: e5cf2a45-78de-5d60-b450-b38026f19616
+		summarizeBy: none
+		sourceColumn: category
+
+	column expense_class
+		dataType: string
+		lineageTag: e2117a4a-ac3d-5cf9-86cb-48c844b476e6
+		summarizeBy: none
+		sourceColumn: expense_class
+
+	partition dim_expense_item = m
+		mode: import
+		source =
+				let
+				    Source =
+				        if DataSource = "SQL" then
+				            Sql.Database(Server, Database){[Schema = "gold", Item = "dim_expense_item"]}[Data]
+				        else
+				            Table.PromoteHeaders(
+				                Csv.Document(
+				                    File.Contents(CsvFolder & "\dim_expense_item.csv"),
+				                    [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				                ),
+				                [PromoteAllScalars = true]
+				            ),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"expense_item_key", Int64.Type},
+				            {"item", type text},
+				            {"category", type text},
+				            {"expense_class", type text}
+				        },
+				        "en-US"
+				    )
+				in
+				    Typed
+

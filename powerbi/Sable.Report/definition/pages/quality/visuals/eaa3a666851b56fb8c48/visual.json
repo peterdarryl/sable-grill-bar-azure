@@ -1,0 +1,171 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "eaa3a666851b56fb8c48",
+  "position": {
+    "x": 448,
+    "y": 176,
+    "z": 5000,
+    "height": 528,
+    "width": 808,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_date"
+                    }
+                  },
+                  "Property": "date"
+                }
+              },
+              "queryRef": "dim_date.date",
+              "nativeQueryRef": "date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_dq_issue"
+                    }
+                  },
+                  "Property": "section"
+                }
+              },
+              "queryRef": "fact_dq_issue.section",
+              "nativeQueryRef": "section"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_dq_rule"
+                    }
+                  },
+                  "Property": "severity"
+                }
+              },
+              "queryRef": "dim_dq_rule.severity",
+              "nativeQueryRef": "severity"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_dq_rule"
+                    }
+                  },
+                  "Property": "title"
+                }
+              },
+              "queryRef": "dim_dq_rule.title",
+              "nativeQueryRef": "title"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_dq_issue"
+                    }
+                  },
+                  "Property": "item"
+                }
+              },
+              "queryRef": "fact_dq_issue.item",
+              "nativeQueryRef": "item"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_dq_issue"
+                    }
+                  },
+                  "Property": "detail"
+                }
+              },
+              "queryRef": "fact_dq_issue.detail",
+              "nativeQueryRef": "detail"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_dq_issue"
+                    }
+                  },
+                  "Property": "source_sheet"
+                }
+              },
+              "queryRef": "fact_dq_issue.source_sheet",
+              "nativeQueryRef": "source_sheet"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_dq_issue"
+                    }
+                  },
+                  "Property": "source_cell"
+                }
+              },
+              "queryRef": "fact_dq_issue.source_cell",
+              "nativeQueryRef": "source_cell"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'What to check, and where'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'What to check, and where'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

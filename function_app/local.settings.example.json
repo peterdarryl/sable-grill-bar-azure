@@ -1,0 +1,11 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "LAKE__blobServiceUri": "https://<lake-account>.blob.core.windows.net",
+    "LAKE__queueServiceUri": "https://<lake-account>.queue.core.windows.net",
+    "CURATED": "curated",
+    "SQL_CONNECTION": "Driver={ODBC Driver 18 for SQL Server};Server=tcp:<server>.database.windows.net,1433;Database=sable;Authentication=ActiveDirectoryInteractive;Encrypt=yes"
+  }
+}

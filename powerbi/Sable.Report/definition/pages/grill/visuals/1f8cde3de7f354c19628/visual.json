@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "1f8cde3de7f354c19628",
+  "position": {
+    "x": 948,
+    "y": 76,
+    "z": 13000,
+    "height": 88,
+    "width": 296,
+    "tabOrder": 13000
+  },
+  "visual": {
+    "visualType": "card",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Unexplained cash"
+                }
+              },
+              "queryRef": "Key measures.Unexplained cash",
+              "nativeQueryRef": "Unexplained cash"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Unexplained cash'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

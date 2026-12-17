@@ -1,0 +1,185 @@
+table fact_bar_week
+	lineageTag: f19c0321-af4f-58cc-9ff5-08ec014f0c20
+
+	column week_key
+		dataType: int64
+		isHidden
+		lineageTag: 678888cf-cbf5-550d-8570-8206d0f39581
+		summarizeBy: none
+		sourceColumn: week_key
+
+	column typed_revenue
+		dataType: decimal
+		formatString: #,0
+		lineageTag: f0274714-7096-5d96-ba85-51aa4a58ac84
+		summarizeBy: none
+		sourceColumn: typed_revenue
+
+	column typed_cogs
+		dataType: decimal
+		formatString: #,0
+		lineageTag: a678fc8f-17dd-5ad0-9092-891dc502e93a
+		summarizeBy: none
+		sourceColumn: typed_cogs
+
+	column typed_gross_profit
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 229c42d7-be54-5e06-a4a7-2e04de24fab2
+		summarizeBy: none
+		sourceColumn: typed_gross_profit
+
+	column typed_expenses
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 303e47f4-dba3-57ea-8981-fb1446b79319
+		summarizeBy: none
+		sourceColumn: typed_expenses
+
+	column typed_net_profit
+		dataType: decimal
+		formatString: #,0
+		lineageTag: e8a212cf-3537-549a-914d-83b67e29c4b5
+		summarizeBy: none
+		sourceColumn: typed_net_profit
+
+	column revenue_calc
+		dataType: decimal
+		formatString: #,0
+		lineageTag: b555f1b5-3e36-5475-8e8d-489fb12b2431
+		summarizeBy: none
+		sourceColumn: revenue_calc
+
+	column opening_stock_value
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 2f84f0fa-40bb-518a-a592-a614325efb59
+		summarizeBy: none
+		sourceColumn: opening_stock_value
+
+	column closing_stock_value
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 689fb745-6154-58cf-bd10-f666b2855039
+		summarizeBy: none
+		sourceColumn: closing_stock_value
+
+	column purchases_cost
+		dataType: decimal
+		formatString: #,0
+		lineageTag: ad3e97e3-600c-5b16-93e9-6016f8821656
+		summarizeBy: none
+		sourceColumn: purchases_cost
+
+	column purchases_source
+		dataType: string
+		lineageTag: daa3359f-f1fb-5438-9a04-508c3281a6c0
+		summarizeBy: none
+		sourceColumn: purchases_source
+
+	column cost_ratio
+		dataType: decimal
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: b9e03a49-3ab9-5220-957c-ceaac65e3668
+		summarizeBy: none
+		sourceColumn: cost_ratio
+
+	column cogs_owner_method
+		dataType: decimal
+		formatString: #,0
+		lineageTag: e9c80c43-c215-50c5-8079-0cfd50ab2e90
+		summarizeBy: none
+		sourceColumn: cogs_owner_method
+
+	column cogs_restated
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 8d39c312-bcea-51e9-b18e-5bddb4cbe016
+		summarizeBy: none
+		sourceColumn: cogs_restated
+
+	column gross_profit_restated
+		dataType: decimal
+		formatString: #,0
+		lineageTag: d4a80dfc-0d61-56fb-90e9-3ce48df42016
+		summarizeBy: none
+		sourceColumn: gross_profit_restated
+
+	column operating_expenses
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 924b46ae-8de9-5caf-be39-cb032012921e
+		summarizeBy: none
+		sourceColumn: operating_expenses
+
+	column net_profit_restated
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 7e715fa6-c5fc-5c27-88d0-fe87b9167c30
+		summarizeBy: none
+		sourceColumn: net_profit_restated
+
+	column breakage_amount
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 3435b850-8460-5548-a390-9171e3649ce1
+		summarizeBy: none
+		sourceColumn: breakage_amount
+
+	column owner_withdrawals
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 026547f8-ce72-5e4d-9712-ee6510086279
+		summarizeBy: none
+		sourceColumn: owner_withdrawals
+
+	column date_source
+		dataType: string
+		lineageTag: 57fc37c0-8bf7-5782-b883-8bb1dbccc7ff
+		summarizeBy: none
+		sourceColumn: date_source
+
+	partition fact_bar_week = m
+		mode: import
+		source =
+				let
+				    Source =
+				        if DataSource = "SQL" then
+				            Sql.Database(Server, Database){[Schema = "gold", Item = "fact_bar_week"]}[Data]
+				        else
+				            Table.PromoteHeaders(
+				                Csv.Document(
+				                    File.Contents(CsvFolder & "\fact_bar_week.csv"),
+				                    [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				                ),
+				                [PromoteAllScalars = true]
+				            ),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"week_key", Int64.Type},
+				            {"typed_revenue", Currency.Type},
+				            {"typed_cogs", Currency.Type},
+				            {"typed_gross_profit", Currency.Type},
+				            {"typed_expenses", Currency.Type},
+				            {"typed_net_profit", Currency.Type},
+				            {"revenue_calc", Currency.Type},
+				            {"opening_stock_value", Currency.Type},
+				            {"closing_stock_value", Currency.Type},
+				            {"purchases_cost", Currency.Type},
+				            {"purchases_source", type text},
+				            {"cost_ratio", Currency.Type},
+				            {"cogs_owner_method", Currency.Type},
+				            {"cogs_restated", Currency.Type},
+				            {"gross_profit_restated", Currency.Type},
+				            {"operating_expenses", Currency.Type},
+				            {"net_profit_restated", Currency.Type},
+				            {"breakage_amount", Currency.Type},
+				            {"owner_withdrawals", Currency.Type},
+				            {"date_source", type text}
+				        },
+				        "en-US"
+				    )
+				in
+				    Typed
+

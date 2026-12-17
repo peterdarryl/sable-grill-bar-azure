@@ -1,0 +1,109 @@
+table fact_dq_issue
+	lineageTag: fe9ba927-4619-58c0-b75c-f720c68a2fa4
+
+	column issue_id
+		dataType: int64
+		isHidden
+		lineageTag: c4de0e97-8ec3-550a-90f7-65a4535018fb
+		summarizeBy: none
+		sourceColumn: issue_id
+
+	column rule_id
+		dataType: string
+		lineageTag: 6d4a4e17-7eea-5599-b91c-9ab62c7bb656
+		summarizeBy: none
+		sourceColumn: rule_id
+
+	column section
+		dataType: string
+		lineageTag: b118ddb4-62ae-5c86-8c9f-516cd4b6d0de
+		summarizeBy: none
+		sourceColumn: section
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 909b60dc-d423-51d9-8729-bf2a2776cbfd
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column item
+		dataType: string
+		lineageTag: 4371c618-2356-58bb-84a6-26a919f01c1a
+		summarizeBy: none
+		sourceColumn: item
+
+	column expected
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 1be56b49-51bf-5d0d-b6b5-6d09f111a75d
+		summarizeBy: none
+		sourceColumn: expected
+
+	column actual
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 814e7950-5b0b-5a2d-964c-23d60939d767
+		summarizeBy: none
+		sourceColumn: actual
+
+	column difference
+		dataType: decimal
+		formatString: #,0
+		lineageTag: cfc74c0a-bde6-5fc0-b620-f0666f5b060a
+		summarizeBy: none
+		sourceColumn: difference
+
+	column detail
+		dataType: string
+		lineageTag: 66be5e49-8900-5d53-94f9-2f14974adb30
+		summarizeBy: none
+		sourceColumn: detail
+
+	column source_sheet
+		dataType: string
+		lineageTag: ab6840f1-e409-5fd5-b335-9b00e03a4938
+		summarizeBy: none
+		sourceColumn: source_sheet
+
+	column source_cell
+		dataType: string
+		lineageTag: 98d242f7-6fb3-5c29-b306-fc8846e76082
+		summarizeBy: none
+		sourceColumn: source_cell
+
+	partition fact_dq_issue = m
+		mode: import
+		source =
+				let
+				    Source =
+				        if DataSource = "SQL" then
+				            Sql.Database(Server, Database){[Schema = "gold", Item = "fact_dq_issue"]}[Data]
+				        else
+				            Table.PromoteHeaders(
+				                Csv.Document(
+				                    File.Contents(CsvFolder & "\fact_dq_issue.csv"),
+				                    [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				                ),
+				                [PromoteAllScalars = true]
+				            ),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"issue_id", Int64.Type},
+				            {"rule_id", type text},
+				            {"section", type text},
+				            {"date_key", Int64.Type},
+				            {"item", type text},
+				            {"expected", Currency.Type},
+				            {"actual", Currency.Type},
+				            {"difference", Currency.Type},
+				            {"detail", type text},
+				            {"source_sheet", type text},
+				            {"source_cell", type text}
+				        },
+				        "en-US"
+				    )
+				in
+				    Typed
+

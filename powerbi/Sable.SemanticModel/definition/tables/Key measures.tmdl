@@ -1,0 +1,119 @@
+table 'Key measures'
+	lineageTag: 7bad3975-6e63-5895-bf5c-343274501f55
+
+	/// Sales of both sections. Bar weeks count in the month of their sheet.
+	measure 'Revenue' = SUM(kpi_month[revenue])
+		formatString: #,0
+		displayFolder: Business
+		lineageTag: e7b974f9-f77c-5f66-a0eb-d4ebdf00c2ee
+
+	/// Grill: fish and seafood bought. Bar: C.O.G.S. with stock valued at cost.
+	measure 'Cost of goods' = SUM(kpi_month[cost_of_goods])
+		formatString: #,0
+		displayFolder: Business
+		lineageTag: e58ed397-9846-5134-8336-fe81fe722b3e
+
+	/// Operating expenses, without staff payments, owner withdrawals and transfers.
+	measure 'Running costs' = SUM(kpi_month[operating_expenses])
+		formatString: #,0
+		displayFolder: Business
+		lineageTag: a536f1e8-58d8-539e-9340-a3bcea8de343
+
+	/// Revenue - cost of goods - running costs. Before staff payments.
+	measure 'Operating profit' = SUM(kpi_month[operating_profit])
+		formatString: #,0
+		displayFolder: Business
+		lineageTag: 998cec4a-11b4-5478-8ebe-ac9fe1e961bd
+
+	measure 'Operating margin' = DIVIDE([Operating profit], [Revenue])
+		formatString: 0.0%
+		displayFolder: Business
+		lineageTag: f23e6df0-6215-58ed-92b8-4d8297aac865
+
+	measure 'Grill sales' = SUM(fact_grill_sales[amount])
+		formatString: #,0
+		displayFolder: Grill
+		lineageTag: 39da0d98-24de-5efe-b573-6cda2a3fd73f
+
+	/// Days with a record in the cash book.
+	measure 'Trading days' = COUNTROWS(fact_grill_cash_day)
+		formatString: #,0
+		displayFolder: Grill
+		lineageTag: 3fbee70e-9b85-52f9-80ee-d80f3b745c0f
+
+	measure 'Grill sales per day' = DIVIDE([Grill sales], [Trading days])
+		formatString: #,0
+		displayFolder: Grill
+		lineageTag: 512879a4-637b-5955-bafe-0a2e4b1ebb8f
+
+	/// Fish bought as a share of grill sales. A very low month means missing purchases.
+	measure 'Fish cost share' = DIVIDE(CALCULATE(SUM(fact_expense[amount]), fact_expense[section] = "GRILL", dim_expense_item[category] = "Fish & seafood"), [Grill sales])
+		formatString: 0.0%
+		displayFolder: Grill
+		lineageTag: 49f2e357-acb5-5aff-b0d2-944753cfb0e8
+
+	measure 'Grill expenses' = CALCULATE(SUM(fact_expense[amount]), fact_expense[section] = "GRILL", dim_expense_item[expense_class] = "operating")
+		formatString: #,0
+		displayFolder: Grill
+		lineageTag: 390286ff-f532-5598-a871-bfef18305856
+
+	/// Differences between opening cash and the previous closing, ignoring the sign.
+	measure 'Unexplained cash' = SUMX(fact_grill_cash_day, ABS(fact_grill_cash_day[cash_gap]))
+		formatString: #,0
+		displayFolder: Grill
+		lineageTag: b0ce42fd-09b6-5863-b8de-6638225f6033
+
+	/// Recalculated from the stock counts.
+	measure 'Bar sales' = SUM(fact_bar_stock_week[sold_amount])
+		formatString: #,0
+		displayFolder: Bar
+		lineageTag: fb4de2ff-b2ff-5d3e-92b1-cc706855c79a
+
+	measure 'Bottles sold' = SUM(fact_bar_stock_week[sold_qty])
+		formatString: #,0
+		displayFolder: Bar
+		lineageTag: 63e7e3a1-c2ce-5872-95b3-41faef697847
+
+	/// From the purchase ledger, which starts in May.
+	measure 'Bar purchases' = SUM(fact_bar_purchase[amount])
+		formatString: #,0
+		displayFolder: Bar
+		lineageTag: 722a5f2d-5526-54c7-91c7-95d9c4f02823
+
+	/// As written in the weekly summaries.
+	measure 'Net profit typed' = SUM(fact_bar_week[typed_net_profit])
+		formatString: #,0
+		displayFolder: Bar
+		lineageTag: bf78ffee-e781-5604-b08d-badd3526d0f6
+
+	/// Recalculated, with stock valued at cost.
+	measure 'Net profit restated' = SUM(fact_bar_week[net_profit_restated])
+		formatString: #,0
+		displayFolder: Bar
+		lineageTag: 485f3004-3193-54c7-9c05-d035db7c0a2d
+
+	measure 'Profit overstated by' = [Net profit typed] - [Net profit restated]
+		formatString: #,0
+		displayFolder: Bar
+		lineageTag: 2fe61e47-82fd-56a7-93e0-9f7b653088f9
+
+	measure 'Findings' = COUNTROWS(fact_dq_issue) + 0
+		formatString: #,0
+		displayFolder: Data quality
+		lineageTag: c9fc96a7-26b8-5217-b905-c2b2e6dae4de
+
+	measure 'Critical findings' = CALCULATE(COUNTROWS(fact_dq_issue), dim_dq_rule[severity] = "critical") + 0
+		formatString: #,0
+		displayFolder: Data quality
+		lineageTag: 75b173a7-278a-59f3-948c-da8e2ec2756f
+
+	column placeholder
+		dataType: string
+		isHidden
+		lineageTag: 9b5e8290-cdef-5a23-8a2e-b34fed2ed4e1
+		summarizeBy: none
+		sourceColumn: placeholder
+
+	partition 'Key measures' = m
+		mode: import
+		source = #table(type table [placeholder = text], {})

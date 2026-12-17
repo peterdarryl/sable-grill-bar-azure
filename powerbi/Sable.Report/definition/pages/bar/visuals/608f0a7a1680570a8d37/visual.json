@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "608f0a7a1680570a8d37",
+  "position": {
+    "x": 762,
+    "y": 76,
+    "z": 13000,
+    "height": 88,
+    "width": 234,
+    "tabOrder": 13000
+  },
+  "visual": {
+    "visualType": "card",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Net profit restated"
+                }
+              },
+              "queryRef": "Key measures.Net profit restated",
+              "nativeQueryRef": "Net profit restated"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Net profit restated'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

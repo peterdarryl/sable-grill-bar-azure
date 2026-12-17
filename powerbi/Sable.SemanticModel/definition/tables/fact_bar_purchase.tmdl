@@ -1,0 +1,73 @@
+table fact_bar_purchase
+	lineageTag: 2ceb0a58-558f-590d-8df7-12f6da2f7db5
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 8bad52b6-c6b8-521a-82b8-58de118b5f92
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column week_key
+		dataType: int64
+		isHidden
+		lineageTag: 8ee47597-887a-5704-bdd8-644c2ecfa3d7
+		summarizeBy: none
+		sourceColumn: week_key
+
+	column supplier_key
+		dataType: int64
+		isHidden
+		lineageTag: 68e01a57-3b9c-5399-b03f-10c14ba6cc36
+		summarizeBy: none
+		sourceColumn: supplier_key
+
+	column amount
+		dataType: decimal
+		formatString: #,0
+		lineageTag: a3e93cb6-6fe5-571b-8776-8f24ddd68258
+		summarizeBy: none
+		sourceColumn: amount
+
+	column source_sheet
+		dataType: string
+		lineageTag: 19a865cb-9ae5-5280-9d7d-508bc580b3ff
+		summarizeBy: none
+		sourceColumn: source_sheet
+
+	column source_cell
+		dataType: string
+		lineageTag: 6ec3ce4f-2cee-5775-ae0a-97c367dd34a0
+		summarizeBy: none
+		sourceColumn: source_cell
+
+	partition fact_bar_purchase = m
+		mode: import
+		source =
+				let
+				    Source =
+				        if DataSource = "SQL" then
+				            Sql.Database(Server, Database){[Schema = "gold", Item = "fact_bar_purchase"]}[Data]
+				        else
+				            Table.PromoteHeaders(
+				                Csv.Document(
+				                    File.Contents(CsvFolder & "\fact_bar_purchase.csv"),
+				                    [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				                ),
+				                [PromoteAllScalars = true]
+				            ),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"date_key", Int64.Type},
+				            {"week_key", Int64.Type},
+				            {"supplier_key", Int64.Type},
+				            {"amount", Currency.Type},
+				            {"source_sheet", type text},
+				            {"source_cell", type text}
+				        },
+				        "en-US"
+				    )
+				in
+				    Typed
+

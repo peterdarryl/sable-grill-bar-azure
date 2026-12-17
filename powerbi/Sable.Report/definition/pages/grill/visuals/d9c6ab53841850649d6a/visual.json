@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "d9c6ab53841850649d6a",
+  "position": {
+    "x": 332,
+    "y": 76,
+    "z": 11000,
+    "height": 88,
+    "width": 296,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "card",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Trading days"
+                }
+              },
+              "queryRef": "Key measures.Trading days",
+              "nativeQueryRef": "Trading days"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Trading days'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

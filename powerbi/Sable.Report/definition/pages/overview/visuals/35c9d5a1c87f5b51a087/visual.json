@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "35c9d5a1c87f5b51a087",
+  "position": {
+    "x": 762,
+    "y": 76,
+    "z": 13000,
+    "height": 88,
+    "width": 234,
+    "tabOrder": 13000
+  },
+  "visual": {
+    "visualType": "card",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Operating profit"
+                }
+              },
+              "queryRef": "Key measures.Operating profit",
+              "nativeQueryRef": "Operating profit"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Operating profit'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

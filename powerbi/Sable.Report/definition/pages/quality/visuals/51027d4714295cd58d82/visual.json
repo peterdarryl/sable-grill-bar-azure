@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "51027d4714295cd58d82",
+  "position": {
+    "x": 640,
+    "y": 76,
+    "z": 11000,
+    "height": 88,
+    "width": 604,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "card",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Critical findings"
+                }
+              },
+              "queryRef": "Key measures.Critical findings",
+              "nativeQueryRef": "Critical findings"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Critical findings'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

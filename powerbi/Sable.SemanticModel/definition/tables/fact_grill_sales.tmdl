@@ -1,0 +1,80 @@
+table fact_grill_sales
+	lineageTag: 596831f3-4281-567a-90da-a796c5f1e6cd
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: e237d019-2668-58af-8273-1ac5f740bfe1
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column product_key
+		dataType: int64
+		isHidden
+		lineageTag: 6cb82f0f-7d4e-5770-9c8c-4407eb83ef03
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column station
+		dataType: string
+		lineageTag: 6827e4f1-1fe2-55e5-8ec8-4f6470dc4d84
+		summarizeBy: none
+		sourceColumn: station
+
+	column quantity
+		dataType: decimal
+		formatString: #,0
+		lineageTag: df774085-4938-5872-b66d-84e0a2f70b83
+		summarizeBy: none
+		sourceColumn: quantity
+
+	column amount
+		dataType: decimal
+		formatString: #,0
+		lineageTag: f7ede17d-0ec0-5778-b185-dbe8cc39b557
+		summarizeBy: none
+		sourceColumn: amount
+
+	column source_sheet
+		dataType: string
+		lineageTag: e864e88d-113e-5672-b5b9-abfa65928d3f
+		summarizeBy: none
+		sourceColumn: source_sheet
+
+	column source_cell
+		dataType: string
+		lineageTag: b01e568d-f93d-5a0c-8f2c-51b82df08917
+		summarizeBy: none
+		sourceColumn: source_cell
+
+	partition fact_grill_sales = m
+		mode: import
+		source =
+				let
+				    Source =
+				        if DataSource = "SQL" then
+				            Sql.Database(Server, Database){[Schema = "gold", Item = "fact_grill_sales"]}[Data]
+				        else
+				            Table.PromoteHeaders(
+				                Csv.Document(
+				                    File.Contents(CsvFolder & "\fact_grill_sales.csv"),
+				                    [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				                ),
+				                [PromoteAllScalars = true]
+				            ),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"date_key", Int64.Type},
+				            {"product_key", Int64.Type},
+				            {"station", type text},
+				            {"quantity", Currency.Type},
+				            {"amount", Currency.Type},
+				            {"source_sheet", type text},
+				            {"source_cell", type text}
+				        },
+				        "en-US"
+				    )
+				in
+				    Typed
+

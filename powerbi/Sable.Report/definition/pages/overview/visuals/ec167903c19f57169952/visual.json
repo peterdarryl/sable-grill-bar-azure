@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "ec167903c19f57169952",
+  "position": {
+    "x": 516,
+    "y": 76,
+    "z": 12000,
+    "height": 88,
+    "width": 234,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "card",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key measures"
+                    }
+                  },
+                  "Property": "Running costs"
+                }
+              },
+              "queryRef": "Key measures.Running costs",
+              "nativeQueryRef": "Running costs"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Running costs'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

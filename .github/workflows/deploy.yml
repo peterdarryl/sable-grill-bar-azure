@@ -1,0 +1,120 @@
+# Started by hand, so a push never creates Azure resources.
+# Sign-in uses OpenID Connect: there is no password or key in this repository.
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      what_if:
+        description: "Only show what would change"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: azure
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Test before touching Azure
+        run: |
+          pip install -e ".[dev,azure]" "azure-functions>=1.21"
+          pytest -q
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Infrastructure
+        id: infra
+        env:
+          WHAT_IF: ${{ inputs.what_if }}
+          CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          CLIENT_IP: ${{ vars.CLIENT_IP }}
+          BUDGET_EMAIL: ${{ vars.BUDGET_EMAIL }}
+        run: |
+          args=(--resource-group "$RG" --template-file infra/main.bicep --parameters
+                sqlAdminName=gh-sable-deploy "sqlAdminObjectId=$CLIENT_ID" sqlAdminType=Application
+                "clientIp=$CLIENT_IP" "budgetEmail=$BUDGET_EMAIL")
+          if [[ $WHAT_IF == true ]]; then
+            az deployment group what-if "${args[@]}"
+            exit 0
+          fi
+          az deployment group create --name main "${args[@]}" --query properties.outputs -o json \
+            | jq -r 'to_entries[] | "\(.key)=\(.value.value)"' >> "$GITHUB_OUTPUT"
+
+      - name: Database schema and access
+        if: ${{ !inputs.what_if }}
+        env:
+          SERVER: ${{ steps.infra.outputs.sqlServerFqdn }}
+          DB: ${{ steps.infra.outputs.databaseName }}
+          READER: ${{ vars.READER_OBJECT_ID }}
+          FunctionName: ${{ steps.infra.outputs.identityName }}
+          FunctionClientId: ${{ steps.infra.outputs.identityClientId }}
+        run: |
+          curl -fsSL https://github.com/microsoft/go-sqlcmd/releases/download/v1.8.2/sqlcmd-linux-amd64.tar.bz2 | tar xj sqlcmd
+          export ReaderName=powerbi-reader ReaderObjectId="${READER:-none}"
+          run() { ./sqlcmd -S "$SERVER" -d "$DB" --authentication-method ActiveDirectoryAzCli -b -l 60 "$@"; }
+          for i in 1 2 3 4 5 6; do run -Q "SELECT 1" && break || sleep 15; done  # wake the database
+          for f in sql/01_schema.sql sql/02_views.sql sql/03_access.sql; do run -i "$f"; done
+
+      - name: Package the function with the pipeline
+        if: ${{ !inputs.what_if }}
+        run: cp -r src/sable function_app/sable
+
+      - name: Publish the function
+        if: ${{ !inputs.what_if }}
+        uses: Azure/functions-action@v1
+        with:
+          app-name: ${{ steps.infra.outputs.functionAppName }}
+          package: function_app
+          sku: flexconsumption
+          remote-build: true
+
+      - name: Connect storage events to the function
+        if: ${{ !inputs.what_if }}
+        env:
+          APP: ${{ steps.infra.outputs.functionAppName }}
+          TOPIC: ${{ steps.infra.outputs.systemTopicName }}
+        run: |
+          for i in $(seq 1 12); do
+            key=$(az functionapp keys list -n "$APP" -g "$RG" --query systemKeys.blobs_extension -o tsv || true)
+            [[ -n $key ]] && break || sleep 15
+          done
+          [[ -n $key ]] || { echo "::error::The function host did not publish its blob key"; exit 1; }
+          echo "::add-mask::$key"
+          az eventgrid system-topic event-subscription create --name raw-workbooks \
+            --resource-group "$RG" --system-topic-name "$TOPIC" --endpoint-type webhook \
+            --endpoint "https://$APP.azurewebsites.net/runtime/webhooks/blobs?functionName=Host.Functions.process_workbook&code=$key" \
+            --included-event-types Microsoft.Storage.BlobCreated \
+            --subject-begins-with /blobServices/default/containers/raw/ \
+            --subject-ends-with .xlsx --output none
+
+      - name: Next step
+        if: ${{ !inputs.what_if }}
+        env:
+          LAKE: ${{ steps.infra.outputs.lakeName }}
+        run: |
+          {
+            echo "### Deployed"
+            echo "Upload the workbooks to start the pipeline:"
+            echo '```'
+            echo "az storage blob upload-batch --account-name $LAKE --destination raw --source data/raw --auth-mode login --overwrite"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

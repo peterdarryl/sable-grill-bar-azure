@@ -1,0 +1,56 @@
+table dim_product
+	lineageTag: b3ad7d4d-9eb1-57b7-8d1e-759d4875410b
+
+	column product_key
+		dataType: int64
+		isHidden
+		lineageTag: 21dfacaf-5843-54c9-b21f-7b234b416225
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column section
+		dataType: string
+		lineageTag: fdc51661-d00f-5933-908d-0d2cd57c5a12
+		summarizeBy: none
+		sourceColumn: section
+
+	column product
+		dataType: string
+		lineageTag: c84cabc2-f9e9-5507-aaa8-ec7b33daa71a
+		summarizeBy: none
+		sourceColumn: product
+
+	column category
+		dataType: string
+		lineageTag: cf5571ec-71df-547f-9b20-0f598c55c85b
+		summarizeBy: none
+		sourceColumn: category
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source =
+				        if DataSource = "SQL" then
+				            Sql.Database(Server, Database){[Schema = "gold", Item = "dim_product"]}[Data]
+				        else
+				            Table.PromoteHeaders(
+				                Csv.Document(
+				                    File.Contents(CsvFolder & "\dim_product.csv"),
+				                    [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				                ),
+				                [PromoteAllScalars = true]
+				            ),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"product_key", Int64.Type},
+				            {"section", type text},
+				            {"product", type text},
+				            {"category", type text}
+				        },
+				        "en-US"
+				    )
+				in
+				    Typed
+

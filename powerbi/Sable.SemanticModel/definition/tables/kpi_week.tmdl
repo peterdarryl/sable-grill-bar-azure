@@ -1,0 +1,114 @@
+table kpi_week
+	lineageTag: 74256c90-74ff-535f-82fb-b71d8f2c9878
+
+	column week_key
+		dataType: int64
+		isHidden
+		lineageTag: f39c94fd-1d74-5dd4-9163-5a28c2dc1864
+		summarizeBy: none
+		sourceColumn: week_key
+
+	column section
+		dataType: string
+		lineageTag: fa5c261b-a6f1-5c53-a232-32ac520602b3
+		summarizeBy: none
+		sourceColumn: section
+
+	column revenue
+		dataType: decimal
+		formatString: #,0
+		lineageTag: b3c881be-0f11-5680-9eea-91188ded6863
+		summarizeBy: none
+		sourceColumn: revenue
+
+	column cost_of_goods
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 43424bcc-0380-557b-814b-2ca09819f0d8
+		summarizeBy: none
+		sourceColumn: cost_of_goods
+
+	column operating_expenses
+		dataType: decimal
+		formatString: #,0
+		lineageTag: b012dd88-6f8c-5232-8262-53c8a50494dd
+		summarizeBy: none
+		sourceColumn: operating_expenses
+
+	column people_payments
+		dataType: decimal
+		formatString: #,0
+		lineageTag: de61e2f9-b271-57ca-92a0-f5b658f20857
+		summarizeBy: none
+		sourceColumn: people_payments
+
+	column owner_withdrawals
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 4519bb3d-612f-57b7-9632-55d41efb801a
+		summarizeBy: none
+		sourceColumn: owner_withdrawals
+
+	column days_recorded
+		dataType: int64
+		formatString: #,0
+		lineageTag: f5f3a4e1-6039-5770-be9d-113d28fc678e
+		summarizeBy: none
+		sourceColumn: days_recorded
+
+	column operating_profit
+		dataType: decimal
+		formatString: #,0
+		lineageTag: edfccad9-6928-5d3a-b231-aa0f180f82ce
+		summarizeBy: none
+		sourceColumn: operating_profit
+
+	column net_after_people
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 7e01139d-671a-5542-8301-0554949efc6d
+		summarizeBy: none
+		sourceColumn: net_after_people
+
+	column days_open
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8a111d6f-a653-5b54-bf71-472cd6691798
+		summarizeBy: none
+		sourceColumn: days_open
+
+	partition kpi_week = m
+		mode: import
+		source =
+				let
+				    Source =
+				        if DataSource = "SQL" then
+				            Sql.Database(Server, Database){[Schema = "gold", Item = "kpi_week"]}[Data]
+				        else
+				            Table.PromoteHeaders(
+				                Csv.Document(
+				                    File.Contents(CsvFolder & "\kpi_week.csv"),
+				                    [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				                ),
+				                [PromoteAllScalars = true]
+				            ),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"week_key", Int64.Type},
+				            {"section", type text},
+				            {"revenue", Currency.Type},
+				            {"cost_of_goods", Currency.Type},
+				            {"operating_expenses", Currency.Type},
+				            {"people_payments", Currency.Type},
+				            {"owner_withdrawals", Currency.Type},
+				            {"days_recorded", Int64.Type},
+				            {"operating_profit", Currency.Type},
+				            {"net_after_people", Currency.Type},
+				            {"days_open", Int64.Type}
+				        },
+				        "en-US"
+				    )
+				in
+				    Typed
+

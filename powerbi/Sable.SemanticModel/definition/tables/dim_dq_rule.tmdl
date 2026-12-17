@@ -1,0 +1,55 @@
+table dim_dq_rule
+	lineageTag: 27ce3ede-8a65-51b7-a572-8a73e1a4e0f3
+
+	column rule_id
+		dataType: string
+		lineageTag: 62e34f74-e596-5082-aa12-bf3446c00581
+		summarizeBy: none
+		sourceColumn: rule_id
+
+	column severity
+		dataType: string
+		lineageTag: f67f04f7-9c8e-55ce-9e0c-01701fda948b
+		summarizeBy: none
+		sourceColumn: severity
+
+	column title
+		dataType: string
+		lineageTag: c39ff1f1-ca2c-5486-9b16-0496f7b4f380
+		summarizeBy: none
+		sourceColumn: title
+
+	column meaning
+		dataType: string
+		lineageTag: 42d1cd15-2b6c-5a87-a61b-31538e76dfe2
+		summarizeBy: none
+		sourceColumn: meaning
+
+	partition dim_dq_rule = m
+		mode: import
+		source =
+				let
+				    Source =
+				        if DataSource = "SQL" then
+				            Sql.Database(Server, Database){[Schema = "gold", Item = "dim_dq_rule"]}[Data]
+				        else
+				            Table.PromoteHeaders(
+				                Csv.Document(
+				                    File.Contents(CsvFolder & "\dim_dq_rule.csv"),
+				                    [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				                ),
+				                [PromoteAllScalars = true]
+				            ),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"rule_id", type text},
+				            {"severity", type text},
+				            {"title", type text},
+				            {"meaning", type text}
+				        },
+				        "en-US"
+				    )
+				in
+				    Typed
+
